@@ -1,0 +1,397 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "engineVersion": {
+      "type": "string"
+    },
+    "dialect": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "partial",
+        "clear",
+        "overlap"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "A": {
+          "type": "object",
+          "properties": {
+            "statements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "operations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "side": {
+                        "enum": [
+                          "A",
+                          "B"
+                        ]
+                      },
+                      "relativeFile": {
+                        "type": "string"
+                      },
+                      "statement": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "line": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "column": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "startByte": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "endByte": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "side",
+                      "relativeFile",
+                      "statement",
+                      "line",
+                      "column",
+                      "startByte",
+                      "endByte"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "statements",
+            "operations",
+            "skipped"
+          ],
+          "additionalProperties": false
+        },
+        "B": {
+          "type": "object",
+          "properties": {
+            "statements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "operations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "side": {
+                        "enum": [
+                          "A",
+                          "B"
+                        ]
+                      },
+                      "relativeFile": {
+                        "type": "string"
+                      },
+                      "statement": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "line": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "column": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "startByte": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "endByte": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "side",
+                      "relativeFile",
+                      "statement",
+                      "line",
+                      "column",
+                      "startByte",
+                      "endByte"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "statements",
+            "operations",
+            "skipped"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "A",
+        "B"
+      ],
+      "additionalProperties": false
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "conflicts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "conflicts",
+        "review"
+      ],
+      "additionalProperties": false
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "enum": [
+              "M01",
+              "M02",
+              "M03"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "conflict",
+              "review"
+            ]
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "target": {
+            "type": "object",
+            "properties": {
+              "objectKind": {
+                "type": "string"
+              },
+              "schema": {
+                "type": "string"
+              },
+              "table": {
+                "type": "string"
+              },
+              "column": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "objectKind",
+              "schema",
+              "table"
+            ],
+            "additionalProperties": false
+          },
+          "a": {
+            "type": "object",
+            "properties": {
+              "side": {
+                "enum": [
+                  "A",
+                  "B"
+                ]
+              },
+              "relativeFile": {
+                "type": "string"
+              },
+              "statement": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "startByte": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "endByte": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "side",
+              "relativeFile",
+              "statement",
+              "line",
+              "column",
+              "startByte",
+              "endByte"
+            ],
+            "additionalProperties": false
+          },
+          "b": {
+            "type": "object",
+            "properties": {
+              "side": {
+                "enum": [
+                  "A",
+                  "B"
+                ]
+              },
+              "relativeFile": {
+                "type": "string"
+              },
+              "statement": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "startByte": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "endByte": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "side",
+              "relativeFile",
+              "statement",
+              "line",
+              "column",
+              "startByte",
+              "endByte"
+            ],
+            "additionalProperties": false
+          },
+          "changeA": {
+            "type": "string"
+          },
+          "changeB": {
+            "type": "string"
+          },
+          "typeA": {
+            "type": "string"
+          },
+          "typeB": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "limits": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "severity",
+          "confidence",
+          "target",
+          "a",
+          "b",
+          "changeA",
+          "changeB",
+          "typeA",
+          "typeB",
+          "reason",
+          "fix",
+          "limits"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "engineVersion",
+    "dialect",
+    "status",
+    "coverage",
+    "counts",
+    "warnings",
+    "findings"
+  ],
+  "additionalProperties": false
+}

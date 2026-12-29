@@ -1,0 +1,17 @@
+{
+  "name": "@devtoolmill/migration-checker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Compare PostgreSQL migrations across branches locally",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "libpg-query": "^18.3.0"
+  },
+  "devDependencies": {
+    "ajv": "^8.21.0"
+  }
+}

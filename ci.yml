@@ -1,0 +1,21 @@
+name: Review exported migrations
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Check explicit exports with trusted engine
+        shell: bash
+        run: |
+          status=0
+          node cli.js billing.sql pricing.sql --format markdown --redact > "$RUNNER_TEMP/review.md" || status=$?
+          cat "$RUNNER_TEMP/review.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

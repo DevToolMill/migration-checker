@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.local/
+.env
+.env.*
+*.log
+*.zip
+*.sha256
+*.pem
+*.key
+*.sqlite*
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local art sources, screenshots and verification records
+/*.png
+/valley.webp
+/CHECKPOINT.md
+
+# Inputs and reports are private by default
+*.sql
+!billing.sql
+!pricing.sql
+devtoolmill.json
+review.md
