@@ -15,7 +15,7 @@ import { analyze, decode } from "./engine.js";
 import { samples } from "./fixtures.js";
 import { redact, format } from "./format.js";
 const valid = new Ajv().compile(
-  JSON.parse(readFileSync("report-v1.schema.json")),
+  JSON.parse(readFileSync(new URL("./report-v1.schema.json", import.meta.url))),
 );
 const input = (sql, name = "x.sql") => ({ name, sql });
 const compare = (a, b) => analyze([input(a)], [input(b)]);
