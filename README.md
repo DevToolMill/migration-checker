@@ -1,36 +1,50 @@
 # Migration Checker
 
-Migration Checker reviews PostgreSQL changes across two branches before you merge. It runs in the browser, as a standalone HTML file or from the command line. It needs no database connection or account.
+**Find conflicting PostgreSQL migrations before merging two branches.** Compare ordered SQL files locally, without connecting to a database or running the statements.
 
-[DevToolMill](https://github.com/DevToolMill) · [Requirements](./SRS.md) · [CI example](./ci.yml)
+[DevToolMill](https://github.com/DevToolMill) · [Coverage](#coverage-matrix) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
-This repository owns the analysis engine, command-line interface, browser worker, fixtures and report format. The [DevToolMill website](https://github.com/DevToolMill/devtoolmill) hosts the browser interface and builds the offline edition.
-
-## Try the included example
-
-With Node.js 24 and npm installed, run these commands from the repository root.
+## Try it with Node.js 24
 
 ```sh
+git clone https://github.com/DevToolMill/migration-checker.git
+cd migration-checker
 npm ci
 npm test
 node cli.js billing.sql pricing.sql
 ```
 
-The expected result is **M01** and exit code 1. Billing adds `accounts.plan` as text while pricing adds the same column as an integer. In the browser, change the second column to `region` and rerun to see the difference.
+The example deliberately exits with **1**. Both branches add `accounts.plan`, but billing expects text and pricing expects an integer.
 
-## Review
+```text
+M01 conflict "public"."accounts"."plan" create text vs create integer
+A / billing.sql · statement 1 · 1:1 / B / pricing.sql · statement 1 · 1:1
+```
 
-Export only migration files unique to each branch. Check shared history separately. Supply UTF-8 SQL files with distinct names on each side in application order. Remove a file with × or change order with the arrows. Click a filename to edit it. Changing input discards findings. Clear all drops references to inputs and reports. Clipboard and downloaded files are separate.
+Change `plan` to `region` in a copy of `pricing.sql` and compare again. The two additions now have different names and the command exits with **0**.
+
+## Compare your branches
+
+Export only the migrations each branch added since their common ancestor. Keep each branch in application order and use distinct UTF-8 filenames within it. Review edits to shared history separately.
 
 ```sh
-node cli.js billing.sql pricing.sql
-node cli.js --a billing.sql --b pricing.sql --format markdown --redact
 node cli.js --a first.sql second.sql --b other.sql --format json
+node cli.js --a billing.sql --b pricing.sql --format markdown --redact
 node cli.js --help
 node cli.js --version
 ```
 
-The included pair returns 1 because both define accounts.plan. Text is the default. Exit 0 means no supported overlaps with full tracked coverage, 1 means overlap even with skips, 2 means only skipped coverage, bad input, timeout or failure. The report is on stdout and failures on stderr. JSON v1 follows report-v1.schema.json and contracts.d.ts. Stable A and B represent input order. UI branch nicknames are display-only. CLI --redact replaces names consistently within one report. It retains structure and positions. Check the output before sharing. For read-only CI use ci.yml on a trusted ref with explicit exported inputs. Its example intentionally fails on M01. Do not point checkout at an untrusted contributor ref.
+| Exit | Meaning |
+| --- | --- |
+| 0 | No overlaps found within complete tracked coverage |
+| 1 | At least one overlap, including reports with skipped changes |
+| 2 | Incomplete coverage without findings, invalid input, timeout or failure |
+
+Reports go to stdout. Errors go to stderr. Check [JSON v1](report-v1.schema.json) and [TypeScript definitions](contracts.d.ts) for integration details. Redaction replaces names consistently within a report and preserves positions. Inspect the result before sharing.
+
+The [CI example](ci.yml) runs the bundled conflict against trusted code and intentionally fails. Replace the fixture paths with exported files for your project. Keep the checker on a trusted ref.
+
+This repository includes the CLI, analysis engine, browser worker and report formats. The web interface and offline HTML build are maintained separately.
 
 ## Coverage matrix
 
@@ -44,8 +58,7 @@ Unqualified names use public. Tables and indexes share a namespace. Column and n
 
 ## Architecture
 
-* The browser fetches a fingerprinted worker only on comparison. The build replaces the pinned wrapper's eager initialization with explicit loadModule using embedded WASM bytes. Review that integration on parser updates.
-* UI maintains per-side read tokens and a comparison generation. Workers are destroyed at completion, cancellation and failure. Offline HTML uses a Blob worker. CLI uses a bounded reader in a separate Node worker. Both use engine.js, fixtures.js and format.js.
+* The CLI runs the same analysis as the browser worker. The website bundles WebAssembly for its worker.
 * The AST adapter uses libpg-query 18.3.0 and UTF-8 statement spans. Byte offsets are zero-based, end exclusive, and line, column and statement are one-based per file. Browser paste normalizes line endings. File inputs retain CRLF until edited. A leading UTF-8 BOM is stripped on import.
 * Operations represent a single access. Table reads accompany column changes and index builds. Renames produce removal and creation. Names compare as separate fields. Private canonical JSON omits AST locations and retains definition details. Raw ASTs and literals are excluded from reports. A bounded nested loop compares at most 160,000 operation pairs in source order, stably grouped by severity.
 * Each branch allows 128 KiB, 200 statements and 400 operations. Comparisons allow 500 findings and 12 seconds. Reduce large batches while retaining all relevant pairs.

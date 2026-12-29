@@ -1,0 +1,25 @@
+name: Bug report
+description: Report an incorrect comparison or CLI result
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic examples only. Report security issues through SECURITY.md.
+  - type: input
+    id: environment
+    attributes:
+      label: Checker version, Node.js version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal reproduction
+      description: Include both branches in file order and the command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true
